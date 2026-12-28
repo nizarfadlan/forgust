@@ -1,4 +1,5 @@
 import { test, expect, P, at, isMobile, freshProject } from "./fixtures";
+import { SEED } from "./global-setup";
 
 // A project opens on its Overview: what it is and where it is; its files are Code's Files page.
 
@@ -424,4 +425,13 @@ test("Install: the address in a tip, a long card folds", async ({ page }) => {
   await install.getByRole("button", { name: "Show less" }).click();
   await expect(install.locator("code")).toHaveCount(3);
   await remove();
+});
+
+test("the code at a glance: its branch picker opens that branch in Files", async ({ page }) => {
+  test.skip(isMobile(page), "the same page; the desktop run covers it");
+  await page.goto(P);
+  const code = page.getByRole("region", { name: "Code" });
+  await code.getByRole("combobox", { name: "Branch or tag" }).click();
+  await page.getByRole("option", { name: SEED.feature, exact: true }).click();
+  await expect(page).toHaveURL(`${P}/-/tree/${SEED.feature}`);
 });

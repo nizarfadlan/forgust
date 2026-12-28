@@ -50,7 +50,7 @@ import { attentionQuery, keys } from "../../prefetch";
 import { StatusIcon, statusWord } from "./ci/Status";
 import { Ask, brokenNow, whatFailed, whyFailed, type Broken } from "./broken";
 import { blockTitle, blockTo } from "./blocks";
-import { CloneMenu, ReadmeCard, useRootEntries, useRootReadme } from "./Code";
+import { CloneMenu, ReadmeCard, RefPicker, useRootEntries, useRootReadme } from "./Code";
 import { daysUntil } from "../../dates";
 import { canClose, nextMilestone, progressOf, useMilestones } from "./Milestones";
 import { RecentBranchBanner } from "./MrStack";
@@ -266,6 +266,7 @@ function CodeOverview({ ctx }: { ctx: Ctx }) {
         <ForYou decisions={forYou.decisions} />
         {!!entries.root.data?.entries.length && (
           <CodeGlance
+            picker={<RefPicker ctx={ctx} current={ref} path="" kind="tree" />}
             web={ctx.web}
             gitRef={ref}
             tree={entries.root.data}
@@ -319,7 +320,8 @@ type CardParts = { told: S["MapParts"]; blocks: S["MapBlock"][]; now: BlocksNow;
  * project too; someone who sees the project but not its code has no Files. When the Smart View
  * has two or more main parts, "Files | Main parts" in its head shows those instead (`shows`), once
  * what goes on in them is known: till then the files stay. After the last commit, how many the
- * branch has, into its commits (`null` while counted: its place kept).
+ * branch has, into its commits (`null` while counted: its place kept). The Overview gives it a
+ * branch picker (`picker`) in place of the branch's chip; choosing opens that ref in Files.
  */
 export function CodeGlance({
   web,
@@ -330,6 +332,7 @@ export function CodeGlance({
   shows = "files",
   onShow,
   me,
+  picker,
 }: {
   web: string;
   gitRef: string;
@@ -339,6 +342,7 @@ export function CodeGlance({
   shows?: CodeShows;
   onShow?: (to: CodeShows) => void;
   me?: string;
+  picker?: ReactNode;
 }) {
   const { t } = useTranslation("overview");
   const c = tree.last_commit;
@@ -350,7 +354,7 @@ export function CodeGlance({
       <div className="card-head">
         {onParts ? <Boxes size={15} className="muted" aria-hidden /> : <Code2 size={15} className="muted" aria-hidden />}
         <strong>{t("code.title")}</strong>
-        <span className="ref-chip">{refName(gitRef)}</span>
+        {picker ?? <span className="ref-chip">{refName(gitRef)}</span>}
         {parts && onShow && (
           <Segmented<CodeShows>
             label={t("code.show")}

@@ -4841,6 +4841,11 @@ details[open] > summary:not(.markdown *)::before {
   padding: 0;
   list-style: none;
 }
+/* the branch picker, in place of the branch's chip: only as wide as its name */
+.code-glance .card-head > .ref-picker {
+  flex: 0 1 auto;
+  min-width: 0;
+}
 .where-card ul {
   color: var(--text-muted);
   font-size: 13.5px;
